@@ -1,0 +1,228 @@
+:root {
+    --bg-color: #0b0e14;
+    --card-bg: #151a23;
+    --text-main: #ffffff;
+    --text-muted: #8b949e;
+    --accent: #f5c518; /* Желтый как на скрине */
+    --border-color: #2a303c;
+    --danger: #ff4d4d;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Запрещаем скролл всего окна */
+}
+
+header {
+    text-align: center;
+    padding: 15px 0;
+    background-color: var(--bg-color);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+header h1 {
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: 1px;
+}
+
+main {
+    flex: 1;
+    overflow-y: auto; /* Скролл только внутри списка */
+    padding: 15px;
+    padding-bottom: 80px; /* Отступ для нижней панели */
+}
+
+/* Карточки целей */
+.card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: fadeIn 0.2s ease;
+}
+
+.card-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.card-left input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.card-text {
+    font-size: 15px;
+    word-break: break-word;
+}
+
+.card-text.done {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+/* Счетчик серии */
+.streak {
+    color: var(--accent);
+    font-weight: bold;
+    font-size: 14px;
+    margin-right: 10px;
+    white-space: nowrap;
+}
+
+/* Кнопка удаления */
+.btn-delete {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 5px;
+}
+
+/* Плавающая кнопка добавления */
+#fab-add {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    color: #000;
+    border: none;
+    font-size: 32px;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(245, 197, 24, 0.4);
+    cursor: pointer;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 4px;
+}
+
+/* Нижняя навигация */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    height: 65px;
+    background-color: var(--card-bg);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 15;
+}
+
+.nav-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    flex: 1;
+}
+
+.nav-btn span {
+    font-size: 11px;
+}
+
+.nav-btn.active {
+    color: var(--accent);
+}
+
+/* Модальное окно */
+#modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 20px;
+}
+
+#modal {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 15px;
+    width: 100%;
+    max-width: 400px;
+    border: 1px solid var(--border-color);
+}
+
+#modal h3 { margin-bottom: 15px; color: var(--accent); }
+
+#modal input, #modal select {
+    width: 100%;
+    padding: 12px;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    color: white;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.modal-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-cancel { background: var(--border-color); color: white; }
+.btn-save { background: var(--accent); color: black; }
+
+.hidden { display: none !important; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Стили для группировки расписания */
+.day-group {
+    margin-bottom: 20px;
+}
+.day-title {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 8px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
