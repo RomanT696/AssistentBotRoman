@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dead Streets Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+
+    <!-- Заголовок -->
+    <header>
+        <h1>DEAD STREETS</h1>
+    </header>
+
+    <!-- Основной контент (меняется в зависимости от вкладки) -->
+    <main id="app-content">
+        <!-- Сюда JS будет вставлять списки -->
+    </main>
+
+    <!-- Плавающая кнопка добавления -->
+    <button id="fab-add" onclick="openAddModal()">+</button>
+
+    <!-- Нижняя навигация (Вкладки) -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="switchTab('schedule')">📅<br><span>План</span></button>
+        <button class="nav-btn" onclick="switchTab('main')">🎯<br><span>Цели</span></button>
+        <button class="nav-btn" onclick="switchTab('sport')">💪<br><span>Спорт</span></button>
+        <button class="nav-btn" onclick="switchTab('habits')">🚫<br><span>Сдерживание</span></button>
+    </nav>
+
+    <!-- Модальное окно для добавления -->
+    <div id="modal-overlay" class="hidden">
+        <div id="modal">
+            <h3 id="modal-title">Добавить</h3>
+            <input type="text" id="modal-input" placeholder="Введите текст...">
+            
+            <!-- Выбор дня недели (только для расписания) -->
+            <select id="modal-day" class="hidden">
+                <option value="Понедельник">Понедельник</option>
+                <option value="Вторник">Вторник</option>
+                <option value="Среда">Среда</option>
+                <option value="Четверг">Четверг</option>
+                <option value="Пятница">Пятница</option>
+                <option value="Суббота">Суббота</option>
+                <option value="Воскресенье">Воскресенье</option>
+            </select>
+
+            <div class="modal-buttons">
+                <button onclick="closeModal()" class="btn-cancel">Отмена</button>
+                <button onclick="saveNewItem()" class="btn-save">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
