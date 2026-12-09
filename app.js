@@ -1,14 +1,13 @@
 const tg = window.Telegram.WebApp;
-tg.expand(); // Разворачиваем на весь экран
+tg.expand();
 
-// ВСТАВЬ СЮДА СВОЙ URL С WISPBYPE (без слэша на конце)
-const API_URL = "https://romantracker.wisp.uno:15992"; 
+// ВСТАВЬ СЮДА СВОЙ АДРЕС (для загрузки данных при старте)
+const API_URL = "https://78.154.103.22:15992"; 
 
 const userId = tg.initDataUnsafe?.user?.id;
 let appData = { schedule: [], main: [], sport: [], habits: [] };
 let currentTab = 'schedule';
 
-// Инициализация
 async function init() {
     if (!userId) {
         document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px;'>Ошибка: Открой через Telegram</h2>";
@@ -18,7 +17,7 @@ async function init() {
     renderTab();
 }
 
-// Загрузка данных с сервера
+// Загрузка данных (GET) при открытии
 async function loadData() {
     try {
         const res = await fetch(`${API_URL}/api/data?user_id=${userId}`);
@@ -26,24 +25,25 @@ async function loadData() {
             appData = await res.json();
         }
     } catch (e) {
-        tg.showAlert("Ошибка подключения к серверу");
+        console.log("Не удалось загрузить данные, возможно блокировка порта. Работаем с пустым списком.");
     }
 }
 
-// Сохранение данных на сервер
-async function saveData() {
-    try {
-        await fetch(`${API_URL}/api/save`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId, data: appData })
-        });
-    } catch (e) {
-        tg.showAlert("Ошибка сохранения");
+// ОТПРАВКА ДАННЫХ ЧЕРЕЗ TELEGRAM
+function saveToServer() {
+    // tg.sendData принимает только строку
+    const dataString = JSON.stringify(appData);
+    
+    // Проверка на лимит (4096 символов). Если данных слишком много, Telegram не пропустит.
+    if (dataString.length > 4000) {
+        tg.showAlert("Слишком много данных для сохранения! Удалите лишнее.");
+        return;
     }
+
+    tg.sendData(dataString); 
+    // Приложение закроется, а бот получит данные и сохранит их.
 }
 
-// Переключение вкладок
 function switchTab(tab) {
     currentTab = tab;
     document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
@@ -51,16 +51,12 @@ function switchTab(tab) {
     renderTab();
 }
 
-// Отрисовка текущей вкладки
 function renderTab() {
     const content = document.getElementById('app-content');
     content.innerHTML = '';
-    
-    const fab = document.getElementById('fab-add');
     const dataArray = appData[currentTab] || [];
 
     if (currentTab === 'schedule') {
-        // Группировка по дням недели
         const days = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
         days.forEach(day => {
             const dayItems = dataArray.filter(item => item.day === day);
@@ -73,19 +69,16 @@ function renderTab() {
             }
         });
     } else {
-        // Обычный список
         dataArray.forEach((item, index) => {
             content.appendChild(createCard(item, index));
         });
     }
 }
 
-// Создание карточки цели
 function createCard(item, index) {
     const div = document.createElement('div');
     div.className = 'card';
     
-    // Для вредных привычек показываем серию
     const streakHtml = currentTab === 'habits' ? `<div class="streak">${item.streak || 0} 🔥</div>` : '';
     
     div.innerHTML = `
@@ -101,23 +94,18 @@ function createCard(item, index) {
     return div;
 }
 
-// Поставить/снять галочку
 function toggleCheck(index) {
     appData[currentTab][index].checked = !appData[currentTab][index].checked;
-    saveData();
-    renderTab();
+    renderTab(); // Перерисовываем локально, на сервер отправится только по кнопке "Сохранить"
 }
 
-// Удалить цель
 function deleteItem(index) {
     if (confirm("Удалить эту запись?")) {
         appData[currentTab].splice(index, 1);
-        saveData();
         renderTab();
     }
 }
 
-// --- МОДАЛЬНОЕ ОКНО ---
 function openAddModal() {
     document.getElementById('modal-overlay').classList.remove('hidden');
     document.getElementById('modal-input').value = '';
@@ -125,7 +113,7 @@ function openAddModal() {
     const daySelect = document.getElementById('modal-day');
     if (currentTab === 'schedule') {
         daySelect.classList.remove('hidden');
-        document.getElementById('modal-title').innerText = "Новая задача на день";
+        document.getElementById('modal-title').innerText = "Новая задача";
     } else {
         daySelect.classList.add('hidden');
         let title = "Новая цель";
@@ -139,7 +127,6 @@ function closeModal() {
     document.getElementById('modal-overlay').classList.add('hidden');
 }
 
-// Сохранить новую запись
 function saveNewItem() {
     const text = document.getElementById('modal-input').value.trim();
     if (!text) return;
@@ -153,10 +140,8 @@ function saveNewItem() {
     }
 
     appData[currentTab].push(newItem);
-    saveData();
     closeModal();
-    renderTab();
+    renderTab(); // Обновляем список на экране. На сервер уйдет по кнопке "Сохранить"
 }
 
-// Запуск
 init();
