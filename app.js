@@ -2,7 +2,7 @@ const tg = window.Telegram.WebApp;
 tg.expand(); // Разворачиваем на весь экран
 
 // ВСТАВЬ СЮДА СВОЙ URL С WISPBYPE (без слэша на конце)
-const API_URL = "romantracker.wispbyte.app:15992"; 
+const API_URL = "https://romantracker.wispbyte.app:15992"; 
 
 const userId = tg.initDataUnsafe?.user?.id;
 let appData = { schedule: [], main: [], sport: [], habits: [] };
