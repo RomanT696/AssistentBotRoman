@@ -1,7 +1,8 @@
 const tg = window.Telegram.WebApp;
 tg.expand();
 
-// ВСТАВЬ СЮДА СВОЙ АДРЕС (для загрузки данных при старте)
+// Используем старый IP, так как он все равно понадобится для GET (загрузки)
+// Если загрузка не работает из-за порта - ничего страшного, данные подтянутся после сохранения.
 const API_URL = "https://78.154.103.22:15992"; 
 
 const userId = tg.initDataUnsafe?.user?.id;
@@ -17,37 +18,41 @@ async function init() {
     renderTab();
 }
 
-// Загрузка данных (GET) при открытии
 async function loadData() {
     try {
-        const res = await fetch(`${API_URL}/api/data?user_id=${userId}`);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3000); // 3 секунды на загрузку
+        
+        const res = await fetch(`${API_URL}/api/data?user_id=${userId}`, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        
         if (res.ok) {
             appData = await res.json();
         }
     } catch (e) {
-        console.log("Не удалось загрузить данные, возможно блокировка порта. Работаем с пустым списком.");
+        console.log("Не удалось загрузить данные. Возможно, порт закрыт.");
     }
 }
 
-// ОТПРАВКА ДАННЫХ ЧЕРЕЗ TELEGRAM
+// --- СОХРАНЕНИЕ ЧЕРЕЗ TELEGRAM (sendData) ---
 function saveToServer() {
-    // tg.sendData принимает только строку
     const dataString = JSON.stringify(appData);
     
-    // Проверка на лимит (4096 символов). Если данных слишком много, Telegram не пропустит.
     if (dataString.length > 4000) {
-        tg.showAlert("Слишком много данных для сохранения! Удалите лишнее.");
+        tg.showAlert("Слишком много данных! Удалите часть целей, иначе Telegram не пропустит пакет.");
         return;
     }
 
     tg.sendData(dataString); 
-    // Приложение закроется, а бот получит данные и сохранит их.
+    // Приложение закроется, а бот получит данные
 }
 
 function switchTab(tab) {
     currentTab = tab;
     document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-    event.currentTarget.classList.add('active');
+    if (event && event.currentTarget) {
+        event.currentTarget.classList.add('active');
+    }
     renderTab();
 }
 
@@ -96,7 +101,7 @@ function createCard(item, index) {
 
 function toggleCheck(index) {
     appData[currentTab][index].checked = !appData[currentTab][index].checked;
-    renderTab(); // Перерисовываем локально, на сервер отправится только по кнопке "Сохранить"
+    renderTab();
 }
 
 function deleteItem(index) {
@@ -141,7 +146,7 @@ function saveNewItem() {
 
     appData[currentTab].push(newItem);
     closeModal();
-    renderTab(); // Обновляем список на экране. На сервер уйдет по кнопке "Сохранить"
+    renderTab();
 }
 
 init();
