@@ -9,20 +9,21 @@
 </head>
 <body>
 
-    <!-- Заголовок -->
     <header>
-        <h1>Ассистент</h1>
+        <h1>DEAD STREETS</h1>
     </header>
 
-    <!-- Основной контент (меняется в зависимости от вкладки) -->
     <main id="app-content">
-        <!-- Сюда JS будет вставлять списки -->
+        <!-- Списки будут тут -->
     </main>
 
-    <!-- Плавающая кнопка добавления -->
-    <button id="fab-add" onclick="openAddModal()">+</button>
+    <!-- Блок с кнопками действий -->
+    <div id="action-buttons">
+        <button id="btn-save" onclick="saveToServer()">💾 Сохранить</button>
+        <button id="btn-add" onclick="openAddModal()">+</button>
+    </div>
 
-    <!-- Нижняя навигация (Вкладки) -->
+    <!-- Нижняя навигация -->
     <nav class="bottom-nav">
         <button class="nav-btn active" onclick="switchTab('schedule')">📅<br><span>План</span></button>
         <button class="nav-btn" onclick="switchTab('main')">🎯<br><span>Цели</span></button>
@@ -30,13 +31,12 @@
         <button class="nav-btn" onclick="switchTab('habits')">🚫<br><span>Сдерживание</span></button>
     </nav>
 
-    <!-- Модальное окно для добавления -->
+    <!-- Модальное окно -->
     <div id="modal-overlay" class="hidden">
         <div id="modal">
             <h3 id="modal-title">Добавить</h3>
             <input type="text" id="modal-input" placeholder="Введите текст...">
             
-            <!-- Выбор дня недели (только для расписания) -->
             <select id="modal-day" class="hidden">
                 <option value="Понедельник">Понедельник</option>
                 <option value="Вторник">Вторник</option>
@@ -49,7 +49,7 @@
 
             <div class="modal-buttons">
                 <button onclick="closeModal()" class="btn-cancel">Отмена</button>
-                <button onclick="saveNewItem()" class="btn-save">Сохранить</button>
+                <button onclick="saveNewItem()" class="btn-save">Добавить</button>
             </div>
         </div>
     </div>
